@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # MongoDB Datenbank-Service
+  mongodb:
+    image: mongo:6.0
+    container_name: de_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: environmental_db
+    volumes:
+      - mongo_data:/data/db
+
+  # Python Batch-Ingestion Service
+  ingestion:
+    build: .
+    container_name: de_ingestion
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+      - MONGO_DB_NAME=environmental_db
+      - MONGO_COLLECTION=co2_emissions
+      - DATA_URL=https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv
+
+volumes:
+  mongo_data:
